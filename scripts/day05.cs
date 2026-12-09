@@ -12,7 +12,11 @@ List<Button> buttons = ParseButtons(input[0]);
 
 int sum = RunMicrowave(buttons);
 
-System.Console.WriteLine($"The sum of every number reachable in at most three button presses is {sum}");
+System.Console.WriteLine($"The sum of every number reachable in at most three button presses is {sum}\n");
+
+sum = RunMicrowave2(buttons);
+
+System.Console.WriteLine($"The sum of every number reachable in any number of button presses is {sum}\n");
 
 int RunMicrowave(List<Button> buttons)
 {
@@ -27,18 +31,7 @@ int RunMicrowave(List<Button> buttons)
 		
 		foreach (var btn in buttons)
 		{
-			int r = btn.Operation switch
-			{
-				Operation.Append => current * 10 + btn.A!.Value,
-				Operation.Multiply => current * btn.A!.Value,
-				Operation.Divide => current / btn.A!.Value,
-				Operation.Octal => int.Parse(Convert.ToString(current, 8)),
-				Operation.Backspace => current / 10,
-				_ => int.Parse(
-					current.ToString().Replace((char)('0' + btn.A!.Value), (char)('0' + btn.B!.Value))
-				),
-
-			};
+			int r = PressButton(current, btn);
 
 			RecurseButtons(r, depth + 1);
 		}
@@ -47,6 +40,47 @@ int RunMicrowave(List<Button> buttons)
 	RecurseButtons(0, 0);
 
 	return results.Sum();
+}
+
+int RunMicrowave2(List<Button> buttons)
+{
+	HashSet<int> results = new();
+	Queue<int> q = new();
+
+	q.Enqueue(0);
+
+	while (q.Count > 0)
+	{
+		int current = q.Dequeue();
+
+		foreach (Button btn in buttons)
+		{
+			int r = PressButton(current, btn);
+
+			if (r > 9999)
+				continue;
+
+			if (results.Add(r))
+				q.Enqueue(r);
+		}
+	}
+
+	return results.Sum();
+}
+
+int PressButton(int current, Button btn)
+{
+	return btn.Operation switch
+	{
+		Operation.Append => current * 10 + btn.A!.Value,
+		Operation.Multiply => current * btn.A!.Value,
+		Operation.Divide => current / btn.A!.Value,
+		Operation.Octal => int.Parse(Convert.ToString(current, 8)),
+		Operation.Backspace => current / 10,
+		_ => int.Parse(
+			current.ToString().Replace((char)('0' + btn.A!.Value), (char)('0' + btn.B!.Value))
+		)
+	};
 }
 
 
